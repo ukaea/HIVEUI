@@ -424,7 +424,7 @@
 						}}
 						error={errors.equipment?.deviceInformation?.focalLength}
 					/>
-					<h4 class="col-span-2 mt-4">Field of View (px)</h4>
+					<h4 class="col-span-2 mt-4">Field of View (°)</h4>
 					<TextField
 						label="Field of View X"
 						type="decimal"

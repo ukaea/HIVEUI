@@ -65,14 +65,8 @@ export class PyrometerMetadata {
 			serialNumber: Zod.string().trim().min(1, 'Serial Number is required'),
 			assetId: Zod.string().optional(),
 			spectralRange: Zod.object({
-				minimum: Zod.number().min(0.1, 'Minimum Wavelength is required')
-                                .refine((value) => !Number.isInteger(value), {
-                                        message: 'Minimum Wavelength must be a decimal number'
-                                }),
-				maximum: Zod.number().min(0.1, 'Maximum Wavelength is required')
-                                .refine((value) => !Number.isInteger(value), {
-                                        message: 'Maximum Wavelength must be a decimal number'
-                                })
+				minimum: Zod.number({ error: 'Minimum Wavelength is required' }).positive('Minimum Wavelength must be greater than 0'),
+				maximum: Zod.number({ error: 'Maximum Wavelength is required' }).positive('Maximum Wavelength must be greater than 0')
 			}).refine((range) => range.maximum >= range.minimum, {
 				path: ['maximum'],
 				error: 'Maximum Wavelength must be greater than or equal to Minimum Wavelength'
