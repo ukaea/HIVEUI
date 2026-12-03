@@ -59,8 +59,8 @@ export class TemperatureRange {
 
     static fromJSON(json: any): TemperatureRange {
         const range = new TemperatureRange();
-        range.minimum = Number(json.minimum) || null;
-        range.maximum = Number(json.maximum) || null;
+        range.minimum = json.minimum == null || json.minimum === '' ? null : Number(json.minimum);
+        range.maximum = json.maximum == null || json.maximum === '' ? null : Number(json.maximum);
         return range;
     }
 
@@ -153,21 +153,15 @@ export class IrCameraMetadata {
 					y: Zod.number().min(0, 'Resolution Y is required')
 				}),
                 spectralRange: Zod.object({
-                    minimum: Zod.number().min(0.1, 'Minimum Wavelength is required')
-                                    .refine((value) => !Number.isInteger(value), {
-                                            message: 'Minimum Wavelength must be a decimal number'
-                                    }),
-                    maximum: Zod.number().min(0.1, 'Maximum Wavelength is required')
-                                    .refine((value) => !Number.isInteger(value), {
-                                            message: 'Maximum Wavelength must be a decimal number'
-                                    })
+                    minimum: Zod.number({ error: 'Minimum Wavelength is required' }).positive('Minimum Wavelength must be greater than 0'),
+                    maximum: Zod.number({ error: 'Maximum Wavelength is required' }).positive('Maximum Wavelength must be greater than 0')
                 }).refine((range) => range.maximum >= range.minimum, {
                     path: ['maximum'],
                     error: 'Maximum Wavelength must be greater than or equal to Minimum Wavelength'
                 }),
 				temperatureRange: Zod.object({
-					minimum: Zod.number({ error: 'Minimum Temperature is required' }).min(0, 'Minimum Temperature must be 0 or greater'),
-					maximum: Zod.number({ error: 'Maximum Temperature is required' }).min(0, 'Maximum Temperature must be 0 or greater')
+					minimum: Zod.number({ error: 'Minimum Temperature is required' }).min(-273.15, 'Minimum Temperature cannot be below absolute zero (-273.15 °C)'),
+					maximum: Zod.number({ error: 'Maximum Temperature is required' }).min(-273.15, 'Maximum Temperature cannot be below absolute zero (-273.15 °C)')
 				}).refine((range) => range.maximum >= range.minimum, {
 					path: ['maximum'],
 					error: 'Maximum Temperature must be greater than or equal to Minimum Temperature'
